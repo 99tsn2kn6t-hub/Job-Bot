@@ -1,0 +1,115 @@
+{
+  "communes": {
+    "backnang": {
+      "name": "Backnang",
+      "url": "https://www.backnang.de/",
+      "job_path": "/de/jobs",
+      "selectors": {
+        "job_container": ".job-item",
+        "title": ".job-title",
+        "link": "a",
+        "date": ".publish-date"
+      },
+      "enabled": true
+    },
+    "fellbach": {
+      "name": "Fellbach",
+      "url": "https://www.mein-check-in.de/fellbach",
+      "job_path": "/x/stellenangebote",
+      "selectors": {
+        "job_container": "[data-job-item]",
+        "title": ".job-title",
+        "link": "a[href*='job']",
+        "date": ".date"
+      },
+      "enabled": true
+    },
+    "korb": {
+      "name": "Korb",
+      "url": "https://www.korb.de/aktuelles/jobs",
+      "job_path": "",
+      "selectors": {
+        "job_container": ".job-entry",
+        "title": "h3",
+        "link": "a",
+        "date": ".date"
+      },
+      "enabled": true
+    },
+    "welzheim": {
+      "name": "Welzheim",
+      "url": "https://www.welzheim.de/stadt/rathaus-service/stellenausschreibungen",
+      "job_path": "",
+      "selectors": {
+        "job_container": ".vacancy",
+        "title": ".vacancy-title",
+        "link": "a",
+        "date": ".publish-date"
+      },
+      "enabled": true
+    },
+    "winnenden": {
+      "name": "Winnenden",
+      "url": "https://www.winnenden.de/",
+      "job_path": "/karriere/stellenangebote",
+      "selectors": {
+        "job_container": ".job-listing",
+        "title": "h4",
+        "link": "a[href*='job']",
+        "date": ".posted-date"
+      },
+      "enabled": true
+    }
+  },
+  "email": {
+    "enabled": true,
+    "provider": "gmail",
+    "sender_email": "dein-gmail@gmail.com",
+    "app_password": "xxxx xxxx xxxx xxxx",
+    "recipients": [
+      "deine-email@example.com"
+    ],
+    "smtp_server": "smtp.gmail.com",
+    "smtp_port": 587,
+    "daily_digest": true,
+    "digest_time": "08:00"
+  },
+  "homeassistant": {
+    "enabled": true,
+    "url": "http://192.168.178.201:8123",
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "notify_service": "notify.mobile_app_iphone",
+    "automation_enabled": true,
+    "dashboard_name": "job_bot"
+  },
+  "github": {
+    "repository": "dein-username/Job-Bot",
+    "token": "ghp_xxxxxxxxxxxxxxxxxxxx",
+    "enable_job_archiving": true,
+    "archive_path": "data/jobs_archive.json"
+  },
+  "scraper": {
+    "request_timeout": 30,
+    "retries": 3,
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+    "headless_browser": false,
+    "javascript_enabled": true,
+    "cache_enabled": true,
+    "cache_duration_hours": 6
+  },
+  "logging": {
+    "enabled": true,
+    "level": "INFO",
+    "file": "job_bot.log",
+    "max_size_mb": 10,
+    "backup_count": 5
+  },
+  "schedule": {
+    "type": "cron",
+    "daily_checks": [
+      "08:00",
+      "14:00",
+      "20:00"
+    ]
+  }
+}

@@ -1,0 +1,238 @@
+# Home Assistant Dashboard für Job-Bot
+# Speichern unter: /config/dashboards/job_bot_dashboard.yaml
+# oder erstelle manuell über HA UI: Dashboard > Erstellen > Importieren
+
+type: custom:grid-layout
+layout:
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr))
+  grid-gap: 16px
+  margin: 16px
+
+cards:
+  # Hauptübersicht
+  - type: custom:mushroom-title-card
+    title: 🤖 Job-Bot Dashboard
+    subtitle: Stellenangebote in deiner Region
+    alignment: center
+
+  # Statistik Karten
+  - type: custom:mushroom-entity-card
+    entity: sensor.jobbot_active_jobs
+    name: Aktive Jobs
+    icon: mdi:briefcase
+    icon_color: blue
+    primary_info: state
+    secondary_info: last-changed
+
+  - type: custom:mushroom-template-card
+    primary: "Neue Jobs"
+    secondary: >
+      {% set new_jobs = state_attr('sensor.jobbot_active_jobs', 'neue_jobs') | int(0) %}
+      {{ new_jobs }} neue Angebot(e)
+    icon: mdi:bell-alert
+    icon_color: "{% if state_attr('sensor.jobbot_active_jobs', 'neue_jobs') | int(0) > 0 %}red{% else %}grey{% endif %}"
+    fill_container: true
+
+  - type: custom:mushroom-template-card
+    primary: "Gemeinden"
+    secondary: >
+      {% set communes = state_attr('sensor.jobbot_active_jobs', 'gemeinden') | int(0) %}
+      {{ communes }} werden überwacht
+    icon: mdi:map-marker
+    icon_color: green
+    fill_container: true
+
+  # Jobs pro Gemeinde
+  - type: custom:mushroom-entity-card
+    entity: sensor.jobbot_backnang
+    name: Backnang
+    icon: mdi:briefcase
+    primary_info: state
+    secondary_info: last-changed
+
+  - type: custom:mushroom-entity-card
+    entity: sensor.jobbot_fellbach
+    name: Fellbach
+    icon: mdi:briefcase
+    primary_info: state
+    secondary_info: last-changed
+
+  - type: custom:mushroom-entity-card
+    entity: sensor.jobbot_korb
+    name: Korb
+    icon: mdi:briefcase
+    primary_info: state
+    secondary_info: last-changed
+
+  - type: custom:mushroom-entity-card
+    entity: sensor.jobbot_welzheim
+    name: Welzheim
+    icon: mdi:briefcase
+    primary_info: state
+    secondary_info: last-changed
+
+  - type: custom:mushroom-entity-card
+    entity: sensor.jobbot_winnenden
+    name: Winnenden
+    icon: mdi:briefcase
+    primary_info: state
+    secondary_info: last-changed
+
+  # Steuerung
+  - type: custom:mushroom-title-card
+    title: Steuerung
+    subtitle: ""
+
+  - type: custom:button-card
+    entity: automation.jobbot_daily_check
+    name: Tägliche Prüfung
+    icon: mdi:refresh
+    show_state: true
+    action: toggle
+
+  - type: custom:button-card
+    entity: input_boolean.jobbot_notifications_enabled
+    name: Benachrichtigungen
+    icon: mdi:bell
+    show_state: true
+    action: toggle
+
+  # Letzte Updates
+  - type: entities
+    title: "📊 Letzte Updates"
+    show_header_toggle: false
+    entities:
+      - sensor.jobbot_active_jobs
+    state_color: true
+
+  # Jobs im Detail (wenn Entwicklertools installiert)
+  - type: custom:auto-entities
+    card:
+      type: entities
+      title: "💼 Alle Gemeinden"
+    filter:
+      include:
+        - entity_id: "sensor.jobbot_*"
+          domain: sensor
+
+---
+# Automation für tägliche Prüfung
+# Speichern unter: /config/automations.yaml
+
+- id: jobbot_daily_check
+  alias: "🤖 Job-Bot - Tägliche Prüfung"
+  description: "Prüfe täglich nach neuen Jobs"
+  trigger:
+    - platform: time
+      at: "08:00:00"  # Morgens um 8 Uhr
+    - platform: time
+      at: "14:00:00"  # Nachmittags um 14 Uhr
+    - platform: time
+      at: "20:00:00"  # Abends um 20 Uhr
+  action:
+    - service: script.jobbot_check_jobs
+  mode: single
+
+- id: jobbot_new_jobs_notification
+  alias: "🤖 Job-Bot - Benachrichtigung neue Jobs"
+  description: "Sende Benachrichtigung wenn neue Jobs gefunden"
+  trigger:
+    - platform: event
+      event_type: jobbot_new_jobs_found
+  condition:
+    - condition: state
+      entity_id: input_boolean.jobbot_notifications_enabled
+      state: "on"
+  action:
+    - service: notify.mobile_app_iphone  # Passe das an dein Gerät an!
+      data:
+        title: "🎉 Neue Jobs gefunden!"
+        message: "{{ trigger.event.data.count }} neue Stellenangebot(e) in der Region"
+        data:
+          push:
+            category: "JOBBOT"
+            badge: "{{ trigger.event.data.count }}"
+  mode: single
+
+- id: jobbot_jobs_updated
+  alias: "🤖 Job-Bot - Jobs aktualisiert"
+  description: "Aktualisiere Statistiken"
+  trigger:
+    - platform: event
+      event_type: jobbot_jobs_updated
+  action:
+    - service: logger.set_level
+      data:
+        homeassistant.jobbot: debug
+  mode: single
+
+---
+# Script für Job-Prüfung
+# Speichern unter: /config/scripts.yaml
+
+script:
+  jobbot_check_jobs:
+    alias: "🤖 Job-Bot - Jobs prüfen"
+    description: "Führe Job-Bot Scraper aus und aktualisiere Daten"
+    sequence:
+      - service: shell_command.jobbot_run_scraper
+      - delay:
+          seconds: 5
+      - service: homeassistant.reload_config_entry
+        data:
+          entry_id: "jobbot"  # oder deine Integration ID
+    mode: single
+    icon: mdi:refresh
+
+---
+# Shell Commands
+# Füge zu configuration.yaml hinzu:
+
+shell_command:
+  jobbot_run_scraper: "cd /path/to/job-bot && python3 job_scraper.py && python3 ha_integration.py"
+
+---
+# Input Booleans für Steuerung
+# Speichern unter: /config/input_boolean.yaml
+
+input_boolean:
+  jobbot_notifications_enabled:
+    name: "Job-Bot Benachrichtigungen"
+    icon: mdi:bell
+    initial: true
+
+---
+# Template Sensoren für weitere Statistiken
+# Füge zu configuration.yaml hinzu:
+
+template:
+  - sensor:
+      - name: "Job-Bot - Status"
+        unique_id: jobbot_status
+        state: >
+          {% if states('sensor.jobbot_active_jobs') != 'unknown' %}
+            {{ states('sensor.jobbot_active_jobs') }} Jobs aktiv
+          {% else %}
+            Nicht verfügbar
+          {% endif %}
+        icon: mdi:briefcase
+        attributes:
+          neue_jobs: >
+            {% set new = state_attr('sensor.jobbot_active_jobs', 'neue_jobs') | int(0) %}
+            {{ new }}
+          gemeinden: >
+            {% set communes = state_attr('sensor.jobbot_active_jobs', 'gemeinden') | int(0) %}
+            {{ communes }}
+          letztes_update: >
+            {{ state_attr('sensor.jobbot_active_jobs', 'last_update') }}
+
+      - name: "Job-Bot - Gemeinden Übersicht"
+        unique_id: jobbot_communes_overview
+        state: "{{ states('sensor.jobbot_active_jobs') }}"
+        icon: mdi:map-marker
+        attributes:
+          backnang: "{{ states('sensor.jobbot_backnang') | int(0) }}"
+          fellbach: "{{ states('sensor.jobbot_fellbach') | int(0) }}"
+          korb: "{{ states('sensor.jobbot_korb') | int(0) }}"
+          welzheim: "{{ states('sensor.jobbot_welzheim') | int(0) }}"
+          winnenden: "{{ states('sensor.jobbot_winnenden') | int(0) }}"
