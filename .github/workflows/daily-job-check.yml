@@ -62,10 +62,9 @@ jobs:
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "Job Bot"
-          # Only add files if they exist
+          # Only add tracked files if they exist (config.json ignored per .gitignore)
           [ -f job_tracker.json ] && git add job_tracker.json
           [ -f docs/index.html ] && git add docs/index.html
-          [ -f config.json ] && git add config.json
           if ! git diff-index --quiet HEAD --; then
             git commit -m "🤖 Update: Job Bot check - $(date -u +'%Y-%m-%d %H:%M:%S UTC')"
             git push
