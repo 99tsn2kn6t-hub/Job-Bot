@@ -1,0 +1,79 @@
+name: Daily Job Bot Check
+
+on:
+  schedule:
+    # Täglich um 09:00 Uhr
+    - cron: '0 9 * * *'
+  # Manuell triggern zur Testung
+  workflow_dispatch:
+
+jobs:
+  check-jobs:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      
+      - name: Run Job Bot
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          GMAIL_RECIPIENT: ${{ secrets.GMAIL_RECIPIENT }}
+          HA_URL: ${{ secrets.HA_URL }}
+          HA_TOKEN: ${{ secrets.HA_TOKEN }}
+        run: |
+          # Config mit Secrets updaten
+          python3 << EOF
+          import json
+          import os
+          
+          with open('config.json', 'r', encoding='utf-8') as f:
+              config = json.load(f)
+          
+          # Secrets eintragen
+          config['email']['sender'] = os.getenv('GMAIL_USER', 'YOUR_GMAIL@gmail.com')
+          config['email']['app_password'] = os.getenv('GMAIL_APP_PASSWORD', '')
+          config['email']['recipient'] = os.getenv('GMAIL_RECIPIENT', '')
+          config['homeassistant']['url'] = os.getenv('HA_URL', 'http://192.168.178.201:8123')
+          config['homeassistant']['token'] = os.getenv('HA_TOKEN', '')
+          
+          with open('config.json', 'w', encoding='utf-8') as f:
+              json.dump(config, f, indent=2, ensure_ascii=False)
+          EOF
+          
+          python3 job_scraper.py
+      
+      - name: Generate HTML Archive
+        run: python3 generate_jobs_page.py
+      
+      - name: Commit changes
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "Job Bot"
+          git add job_tracker.json docs/index.html
+          if ! git diff-index --quiet HEAD --; then
+            git commit -m "🤖 Update: Job Bot check - $(date -u +'%Y-%m-%d %H:%M:%S UTC')"
+            git push
+          else
+            echo "✅ Keine Änderungen"
+          fi
+      
+      - name: Create Run Summary
+        if: always()
+        run: |
+          echo "## 🤖 Job Bot Summary" >> $GITHUB_STEP_SUMMARY
+          echo "- ⏰ Ausgeführt: $(date -u +'%Y-%m-%d %H:%M:%S UTC')" >> $GITHUB_STEP_SUMMARY
+          echo "- 📊 [Alle Jobs ansehen](https://github.com/${{ github.repository }}/blob/main/docs/index.html)" >> $GITHUB_STEP_SUMMARY
+          echo "- 📝 Tracker: [job_tracker.json](https://github.com/${{ github.repository }}/blob/main/job_tracker.json)" >> $GITHUB_STEP_SUMMARY
