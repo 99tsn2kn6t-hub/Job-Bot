@@ -34,6 +34,9 @@ jobs:
           HA_URL: ${{ secrets.HA_URL }}
           HA_TOKEN: ${{ secrets.HA_TOKEN }}
         run: |
+          # Template kopieren
+          cp config.template.json config.json
+          
           # Config mit Secrets updaten
           python3 << EOF
           import json
