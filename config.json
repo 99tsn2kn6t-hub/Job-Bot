@@ -1,0 +1,86 @@
+{
+  "communes": [
+    {
+      "name": "Waiblingen",
+      "url": "https://www.waiblingen.de/karriere",
+      "job_selector": ".job-item",
+      "title_selector": ".job-title",
+      "description_selector": ".job-description",
+      "link_selector": "a.job-link"
+    },
+    {
+      "name": "Korb",
+      "url": "https://www.korb.de/karriere",
+      "job_selector": ".vacancy",
+      "title_selector": ".vacancy-title",
+      "description_selector": ".vacancy-desc",
+      "link_selector": "a.vacancy-link"
+    },
+    {
+      "name": "Fellbach",
+      "url": "https://www.fellbach.de/karriere",
+      "job_selector": ".job",
+      "title_selector": ".job-name",
+      "description_selector": ".job-info",
+      "link_selector": "a.job-url"
+    },
+    {
+      "name": "Remseck am Neckar",
+      "url": "https://www.remseck.de/karriere",
+      "job_selector": ".position",
+      "title_selector": ".position-title",
+      "description_selector": ".position-desc",
+      "link_selector": "a.position-link"
+    },
+    {
+      "name": "Weinstadt",
+      "url": "https://www.weinstadt.de/karriere",
+      "job_selector": ".vacancy",
+      "title_selector": ".title",
+      "description_selector": ".description",
+      "link_selector": "a"
+    },
+    {
+      "name": "Schorndorf",
+      "url": "https://www.schorndorf.de/karriere",
+      "job_selector": ".job-entry",
+      "title_selector": ".job-title",
+      "description_selector": ".job-desc",
+      "link_selector": "a.job-link"
+    },
+    {
+      "name": "Welzheim",
+      "url": "https://www.welzheim.de/karriere",
+      "job_selector": ".vacancy",
+      "title_selector": ".vacancy-title",
+      "description_selector": ".vacancy-text",
+      "link_selector": "a"
+    },
+    {
+      "name": "Winnenden",
+      "url": "https://www.winnenden.de/karriere",
+      "job_selector": ".job",
+      "title_selector": ".job-title",
+      "description_selector": ".job-description",
+      "link_selector": "a.job-link"
+    },
+    {
+      "name": "Backnang",
+      "url": "https://www.backnang.de/karriere",
+      "job_selector": ".vacancy",
+      "title_selector": ".vacancy-title",
+      "description_selector": ".vacancy-desc",
+      "link_selector": "a.vacancy-link"
+    }
+  ],
+  "homeassistant": {
+    "url": "http://192.168.178.201:8123",
+    "token": "YOUR_HA_TOKEN_HERE"
+  },
+  "email": {
+    "sender": "YOUR_GMAIL@gmail.com",
+    "recipient": "YOUR_EMAIL@example.com",
+    "app_password": "YOUR_GMAIL_APP_PASSWORD_HERE"
+  },
+  "schedule": "0 9 * * *"
+}

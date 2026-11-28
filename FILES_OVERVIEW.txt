@@ -1,0 +1,152 @@
+📋 DATEIEN-ÜBERSICHT
+
+═══════════════════════════════════════════════════════════════════════
+
+🔧 KERN-DATEIEN:
+
+job_scraper.py (★★★ WICHTIG)
+  → Haupt-Script das alles macht
+  → Scrapeut Websites
+  → Prüft auf neue Jobs
+  → Versendet E-Mails
+  → Benachrichtigt Home Assistant
+  → Speichert Job-History
+
+generate_jobs_page.py (★★ OPTIONAL)
+  → Generiert HTML-Seite mit allen Jobs
+  → Für GitHub Pages/Web-Übersicht
+  → Wird nach jedem Scrape-Run aufgerufen
+
+config.json (★★★ KRITISCH)
+  → Konfigurationsdatei
+  → URLs der Kommunen (MÜSSEN ANGEPASST WERDEN!)
+  → Mail-Settings
+  → Home Assistant Settings
+  → CSS-Selektoren für Web-Scraping
+
+═══════════════════════════════════════════════════════════════════════
+
+🤖 AUTOMATION:
+
+.github/workflows/daily-job-check.yml (★★★ WICHTIG)
+  → GitHub Actions Workflow
+  → Läuft täglich automatisch um 09:00 Uhr
+  → Kann auch manuell getriggert werden
+  → Steps:
+    1. Python Setup
+    2. Dependencies installieren
+    3. job_scraper.py ausführen
+    4. HTML-Seite generieren
+    5. Änderungen zu Git commit/push
+
+═══════════════════════════════════════════════════════════════════════
+
+📦 ABHÄNGIGKEITEN:
+
+requirements.txt (★ MINIMAL)
+  → Alle nötigen Python-Pakete
+  → requests → HTTP-Requests
+  → beautifulsoup4 → HTML-Parsing
+  → selenium → JS-Rendering (optional)
+  → etc.
+
+═══════════════════════════════════════════════════════════════════════
+
+📚 DOKUMENTATION:
+
+README.md (★★ WICHTIG)
+  → Ausführliche Projekt-Dokumentation
+  → Features, Setup, Troubleshooting
+  → Wie man alte Jobs abruft
+
+SETUP.md (★★★ LESEN!)
+  → Step-by-Step Anleitung
+  → 10 Schritte zum Setup
+  → Checklisten
+  → Häufige Fehler
+
+FILES_OVERVIEW.txt (DU BIST HIER)
+  → Dieser Datei - Übersicht
+
+home_assistant_integration.py (★ REFERENZ)
+  → Home Assistant Webhook-Doku
+  → Automation YAML-Beispiele
+  → Wie HA mit dem Bot kommuniziert
+
+═══════════════════════════════════════════════════════════════════════
+
+💾 DATEN:
+
+job_tracker.json (AUTO-GENERIERT)
+  → Speichert alle bisherigen Jobs
+  → Wird automatisch erstellt beim ersten Run
+  → Format: JSON mit Array von Job-Objekten
+  → Tracking: hash, discovered_at, url, title, etc.
+
+docs/ (AUTO-GENERIERT)
+  → GitHub Pages HTML-Archive
+  → docs/index.html wird auto-generiert
+  → Schöne Web-Übersicht aller Jobs
+  → Erreichbar unter: https://USERNAME.github.io/Job-Bot/
+
+═══════════════════════════════════════════════════════════════════════
+
+🙈 GIT:
+
+.gitignore
+  → Welche Dateien Git ignoriert
+  → z.B. __pycache__, .venv, etc.
+  → config.json mit echten Secrets NICHT committen!
+
+═══════════════════════════════════════════════════════════════════════
+
+🚀 WORKFLOW:
+
+1. Du erstellst GitHub Repo "Job-Bot"
+2. Du lädst diese Dateien hoch
+3. Du trägst GitHub Secrets ein
+4. Du passt config.json URLs an
+5. GitHub Actions läuft täglich automatisch:
+   → job_scraper.py wird ausgeführt
+   → Neue Jobs werden gefunden
+   → E-Mails werden versendet
+   → HA wird benachrichtigt
+   → job_tracker.json wird aktualisiert
+   → HTML-Seite wird neu generiert
+   → Alles wird zu Git committed
+
+═══════════════════════════════════════════════════════════════════════
+
+⚠️ WAS DU ANPASSEN MUSST:
+
+[MUST] config.json
+  → Alle "url" Felder mit echten Gemeinde-URLs ersetzen
+  → CSS-Selektoren evtl. anpassen
+
+[SHOULD] .github/workflows/daily-job-check.yml
+  → Laufzeit-Cron anpassen (optional)
+  → Defaults: täglich 09:00 Uhr UTC
+
+[MUST] GitHub Secrets
+  → Alle 5 Secrets eintragen
+  → Siehe SETUP.md für Details
+
+[SHOULD] home_assistant_integration.py
+  → Home Assistant Automation erstellen (nicht zwingend)
+  → Kann auch ohne HA funktionieren (nur E-Mail)
+
+═══════════════════════════════════════════════════════════════════════
+
+✅ NEXT STEPS:
+
+1. SETUP.md LESEN!
+2. GitHub Repo erstellen
+3. Files hochladen
+4. Gmail-Passwort generieren
+5. HA-Token holen
+6. Secrets eintragen
+7. config.json anpassen
+8. Test-Run starten
+9. Profit! 🎉
+
+═══════════════════════════════════════════════════════════════════════
