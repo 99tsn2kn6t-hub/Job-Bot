@@ -65,6 +65,7 @@ jobs:
           # Only add files if they exist
           [ -f job_tracker.json ] && git add job_tracker.json
           [ -f docs/index.html ] && git add docs/index.html
+          [ -f config.json ] && git add config.json
           if ! git diff-index --quiet HEAD --; then
             git commit -m "🤖 Update: Job Bot check - $(date -u +'%Y-%m-%d %H:%M:%S UTC')"
             git push
