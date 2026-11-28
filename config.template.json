@@ -10,7 +10,7 @@
     },
     {
       "name": "Korb",
-      "url": "https://www.korb.de/karriere",
+      "url": "https://www.korb.de/aktuelles/jobs",
       "job_selector": ".vacancy",
       "title_selector": ".vacancy-title",
       "description_selector": ".vacancy-desc",
@@ -18,11 +18,11 @@
     },
     {
       "name": "Fellbach",
-      "url": "https://www.fellbach.de/karriere",
-      "job_selector": ".job",
-      "title_selector": ".job-name",
-      "description_selector": ".job-info",
-      "link_selector": "a.job-url"
+      "url": "https://www.mein-check-in.de/fellbach/x/stellenangebote",
+      "job_selector": ".position",
+      "title_selector": "a",
+      "description_selector": "paragraph",
+      "link_selector": "a"
     },
     {
       "name": "Remseck am Neckar",
@@ -50,7 +50,7 @@
     },
     {
       "name": "Welzheim",
-      "url": "https://www.welzheim.de/karriere",
+      "url": "https://www.welzheim.de/stadt/rathaus-service/stellenausschreibungen",
       "job_selector": ".vacancy",
       "title_selector": ".vacancy-title",
       "description_selector": ".vacancy-text",
