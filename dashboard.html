@@ -364,7 +364,7 @@
         <div class="controls">
             <div class="control-group">
                 <label for="searchKeyword">🔍 Stichwort suchen:</label>
-                <input type="text" id="searchKeyword" placeholder="z.B. IT, Sachbearbeiter...">
+                <input type="text" id="searchKeyword" placeholder="z.B. IT, SAP, Logistik...">
             </div>
             
             <div class="control-group">
@@ -375,12 +375,13 @@
             </div>
             
             <div class="control-group">
-                <label for="filterType">💼 Nach Typ filtern:</label>
-                <select id="filterType">
-                    <option value="">-- Alle Typen --</option>
-                    <option value="full-time">Nur Vollzeitstellen</option>
-                    <option value="part-time">Nur Teilzeitstellen</option>
-                    <option value="training">Nur Ausbildung/Praktika</option>
+                <label for="filterInterest">💼 Interessensgebiete:</label>
+                <select id="filterInterest">
+                    <option value="">-- Alle Bereiche --</option>
+                    <option value="it">🖥️ IT & Entwicklung</option>
+                    <option value="sap">📊 SAP & Systems</option>
+                    <option value="projekt">📋 Projektmanagement</option>
+                    <option value="logistik">🚚 Logistik & Supply Chain</option>
                 </select>
             </div>
             
@@ -420,7 +421,7 @@
         // Event Listener für Filter
         document.getElementById('searchKeyword').addEventListener('input', filterJobs);
         document.getElementById('filterCommune').addEventListener('change', filterJobs);
-        document.getElementById('filterType').addEventListener('change', filterJobs);
+        document.getElementById('filterInterest').addEventListener('change', filterJobs);
         
         function loadJobs() {
             // Versuche Jobs aus job_tracker.json zu laden
@@ -455,7 +456,7 @@
         function resetFilters() {
             document.getElementById('searchKeyword').value = '';
             document.getElementById('filterCommune').value = '';
-            document.getElementById('filterType').value = '';
+            document.getElementById('filterInterest').value = '';
             filterJobs();
         }
         
@@ -494,7 +495,7 @@
         function filterJobs() {
             const keyword = document.getElementById('searchKeyword').value.toLowerCase();
             const commune = document.getElementById('filterCommune').value;
-            const type = document.getElementById('filterType').value;
+            const type = document.getElementById('filterInterest').value;
             
             const filtered = allJobs.filter(job => {
                 const matchKeyword = !keyword || 
