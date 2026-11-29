@@ -65,18 +65,20 @@ jobs:
           import urllib.error
           
           communes = {
-              "Waiblingen": "https://www.waiblingen.de/stadt/karriere",
+              "Waiblingen": "https://waiblingen.de/karriere",
               "Fellbach": "https://www.fellbach.de/karriere",
-              "Ludwigsburg": "https://karriere.ludwigsburg.de",
+              "Ludwigsburg": "https://www.ludwigsburg.de/karriere",
               "Schorndorf": "https://www.schorndorf.de/karriere",
               "Schwäbisch Gmünd": "https://www.schwaebisch-gmuend.de/karriere",
               "Murrhardt": "https://www.murrhardt.de/karriere",
               "Welzheim": "https://www.welzheim.de/karriere",
-              "Rudersberg": "https://www.rudersberg.de/karriere",
+              "Rudersberg": "https://rudersberg.de/karriere",
               "Auenwald": "https://www.auenwald.de/karriere",
               "Korb": "https://www.korb.de/karriere",
               "Winnenden": "https://www.winnenden.de/karriere",
-              "Backnang": "https://www.backnang.de/karriere"
+              "Backnang": "https://www.backnang.de/karriere",
+              "Remseck am Neckar": "https://www.remseck.de/karriere",
+              "Weinstadt": "https://www.weinstadt.de/karriere"
           }
           
           print("\n🌐 Testing Job URLs Accessibility:\n")
@@ -87,10 +89,10 @@ jobs:
               try:
                   req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
                   response = urllib.request.urlopen(req, timeout=5)
-                  print(f"✅ {commune}: {response.status}")
+                  print(f"✅ {commune:25} → {response.status}")
                   passed += 1
               except Exception as e:
-                  print(f"⚠️  {commune}: Unreachable ({type(e).__name__})")
+                  print(f"⚠️  {commune:25} → {type(e).__name__}")
                   failed += 1
           
           print(f"\n📊 Summary: {passed} ✅ | {failed} ⚠️ ")
