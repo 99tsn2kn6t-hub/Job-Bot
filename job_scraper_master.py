@@ -14,32 +14,20 @@ def run_public_scraper():
     print("="*60)
     result = subprocess.run(['python3', 'job_scraper_smart.py'], capture_output=True, text=True)
     print(result.stdout)
-    if result.stderr:
+    if result.stderr and 'NotOpenSSLWarning' not in result.stderr:
         print("Fehler:", result.stderr)
     return True
 
 def run_private_scraper():
-    """Führe privaten Scraper aus"""
+    """Führe privaten API-Scraper aus"""
     print("\n" + "="*60)
     print("🏭 PRIVATE JOBS (Wirtschaft)")
     print("="*60)
-    result = subprocess.run(['python3', 'job_scraper_private_improved.py'], capture_output=True, text=True)
+    result = subprocess.run(['python3', 'job_scraper_private_api.py'], capture_output=True, text=True)
     print(result.stdout)
-    if result.stderr:
+    if result.stderr and 'NotOpenSSLWarning' not in result.stderr:
         print("Fehler:", result.stderr)
     return True
-
-def merge_jobs():
-    """Merge beider Job-Sources in eine Datei"""
-    try:
-        with open('job_tracker.json', 'r') as f:
-            data = json.load(f)
-        
-        # Jobs sind bereits zusammen (private Scraper lädt public, liest und speichert)
-        # Dies ist bereits der kombinierte Zustand
-        return True
-    except:
-        return False
 
 def main():
     print("\n" + "="*70)
@@ -50,9 +38,6 @@ def main():
     # Führe beide Scraper aus
     run_public_scraper()
     run_private_scraper()
-    
-    # Merge (passiert automatisch wenn privater Scraper lädt)
-    merge_jobs()
     
     # Finale Statistik
     try:
@@ -70,8 +55,11 @@ def main():
             print(f"✓ INSGESAMT:            {len(jobs)} Jobs")
             print(f"✓ Zuletzt aktualisiert: {data.get('last_checked', 'N/A')}")
             print("="*70 + "\n")
-    except:
-        print("Fehler beim Laden der Job-Statistik")
+    except Exception as e:
+        print(f"Fehler beim Laden der Job-Statistik: {e}")
 
 if __name__ == '__main__':
     main()
+
+
+

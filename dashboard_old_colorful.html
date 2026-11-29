@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🤖 Job-Bot Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card .number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .stat-card .label {
+            font-size: 0.9em;
+            color: #666;
+            text-transform: uppercase;
+        }
+        
+        .controls {
+            padding: 30px;
+            background: white;
+            border-bottom: 1px solid #e9ecef;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            align-items: flex-start;
+        }
+        
+        .control-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .control-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 0.95em;
+        }
+        
+        .control-group input,
+        .control-group select {
+            padding: 10px 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+        
+        .control-group input:focus,
+        .control-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #e9ecef;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #dee2e6;
+        }
+        
+        .btn-loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+        
+        .jobs-container {
+            padding: 30px;
+        }
+        
+        .job-card {
+            background: white;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .job-card:hover {
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+        }
+        
+        .job-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .job-meta {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .job-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.95em;
+            color: #666;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        
+        .badge-commune {
+            background: #e7f3ff;
+            color: #0066cc;
+        }
+        
+        .job-link {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 8px 16px;
+            background: #667eea;
+            color: white;
+            border-radius: 6px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 0.95em;
+            font-weight: 600;
+        }
+        
+        .job-link:hover {
+            background: #5568d3;
+            transform: translateX(2px);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 30px;
+            color: #999;
+        }
+        
+        .empty-state h2 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+        
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .last-updated {
+            font-size: 0.85em;
+            color: #999;
+            margin-top: 10px;
+        }
+        
+        .custom-dropdown {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+        
+        .dropdown-button {
+            padding: 10px 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+        
+        .dropdown-button:hover {
+            border-color: #667eea;
+        }
+        
+        .dropdown-button.active {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 2px solid #667eea;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            margin-top: -2px;
+            padding: 10px;
+            z-index: 1000;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .dropdown-menu.active {
+            display: block;
+        }
+        
+        .dropdown-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+        
+        .dropdown-menu-item:hover {
+            background: #f0f4ff;
+        }
+        
+        .dropdown-menu-item input[type="checkbox"] {
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+        }
+        
+        .dropdown-menu-item label {
+            cursor: pointer;
+            margin: 0;
+            font-weight: 500;
+            font-size: 0.9em;
+            flex: 1;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .controls {
+                grid-template-columns: 1fr;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Job-Bot Dashboard</h1>
+            <p>Dein persönlicher Job-Scout für Rems-Murr Kreis</p>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <div class="number" id="totalJobs">0</div>
+                <div class="label">Gesamt Jobs</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="totalCommunes">0</div>
+                <div class="label">Gemeinden</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="fullTimeJobs">0</div>
+                <div class="label">Vollzeitstellen</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="newJobs">0</div>
+                <div class="label">Neue Jobs</div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div class="control-group">
+                <label for="searchKeyword">🔍 Stichwort suchen:</label>
+                <input type="text" id="searchKeyword" placeholder="z.B. IT, SAP, Logistik...">
+            </div>
+            
+            <div class="control-group">
+                <label for="communeDropdown">📍 Gemeinden auswählen:</label>
+                <div class="custom-dropdown">
+                    <div class="dropdown-button" id="communeDropdownBtn">
+                        <span id="dropdownLabel">-- Alle Gemeinden --</span>
+                        <span style="font-size: 0.8em;">▼</span>
+                    </div>
+                    <div class="dropdown-menu" id="communeDropdownMenu">
+                        <!-- Checkboxes werden hier eingefügt -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <label for="filterInterest">💼 Interessensgebiete:</label>
+                <select id="filterInterest">
+                    <option value="">-- Alle Bereiche --</option>
+                    <option value="it">🖥️ IT & Entwicklung</option>
+                    <option value="sap">📊 SAP & Systems</option>
+                    <option value="projekt">📋 Projektmanagement</option>
+                    <option value="logistik">🚚 Logistik & Supply Chain</option>
+                    <option value="sonstiges">📌 Sonstiges</option>
+                </select>
+            </div>
+            
+            <div class="button-group">
+                <button class="btn btn-primary" id="refreshBtn" onclick="refreshJobs()">
+                    🔄 Aktualisieren
+                </button>
+                <button class="btn btn-secondary" onclick="resetFilters()">
+                    ↺ Zurücksetzen
+                </button>
+            </div>
+        </div>
+        
+        <div class="jobs-container" id="jobsContainer">
+            <div class="empty-state">
+                <h2>Lade Jobs...</h2>
+                <p>Bitte warten Sie.</p>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <div class="last-updated">
+                Zuletzt aktualisiert: <span id="lastUpdated">-</span>
+            </div>
+            <p>🏘️ Rems-Murr Kreis • Waiblingen, Korb, Fellbach, Remseck, Weinstadt, Schorndorf, Welzheim, Winnenden, Backnang</p>
+        </div>
+    </div>
+    
+    <script>
+        let allJobs = [];
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            loadJobs();
+        });
+        
+        document.getElementById('searchKeyword').addEventListener('input', filterJobs);
+        document.getElementById('filterInterest').addEventListener('change', filterJobs);
+        
+        // Dropdown toggle
+        document.getElementById('communeDropdownBtn').addEventListener('click', function() {
+            const menu = document.getElementById('communeDropdownMenu');
+            const btn = this;
+            menu.classList.toggle('active');
+            btn.classList.toggle('active');
+        });
+        
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const dropdown = document.querySelector('.custom-dropdown');
+            if (!dropdown.contains(event.target)) {
+                document.getElementById('communeDropdownMenu').classList.remove('active');
+                document.getElementById('communeDropdownBtn').classList.remove('active');
+            }
+        });
+        
+        function loadJobs() {
+            fetch('job_tracker.json')
+                .then(response => response.json())
+                .then(data => {
+                    allJobs = data.jobs || [];
+                    updateStats();
+                    populateFilters();
+                    displayJobs(allJobs);
+                    updateLastUpdated(data.last_checked);
+                })
+                .catch(error => {
+                    console.error('Fehler beim Laden:', error);
+                    showEmptyState('Keine Jobs gefunden. Führe zunächst job_scraper_smart.py aus.');
+                });
+        }
+        
+        function refreshJobs() {
+            const btn = document.getElementById('refreshBtn');
+            btn.classList.add('btn-loading');
+            btn.textContent = '⏳ Lädt...';
+            
+            setTimeout(() => {
+                loadJobs();
+                btn.classList.remove('btn-loading');
+                btn.textContent = '🔄 Aktualisieren';
+            }, 1500);
+        }
+        
+        function resetFilters() {
+            document.getElementById('searchKeyword').value = '';
+            document.querySelectorAll('#communeDropdownMenu input[type="checkbox"]').forEach(cb => cb.checked = true);
+            document.getElementById('filterInterest').value = '';
+            updateDropdownLabel();
+            filterJobs();
+        }
+        
+        function populateFilters() {
+            const allCommunes = [
+                "Waiblingen",
+                "Korb", 
+                "Fellbach",
+                "Remseck am Neckar",
+                "Weinstadt",
+                "Schorndorf",
+                "Welzheim",
+                "Winnenden",
+                "Backnang"
+            ];
+            
+            const menu = document.getElementById('communeDropdownMenu');
+            allCommunes.forEach(commune => {
+                const item = document.createElement('div');
+                item.className = 'dropdown-menu-item';
+                
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.id = 'commune_' + commune.replace(/\s+/g, '_');
+                checkbox.value = commune;
+                checkbox.checked = true;
+                checkbox.addEventListener('change', () => {
+                    updateDropdownLabel();
+                    filterJobs();
+                });
+                
+                const label = document.createElement('label');
+                label.htmlFor = checkbox.id;
+                label.textContent = commune;
+                
+                item.appendChild(checkbox);
+                item.appendChild(label);
+                menu.appendChild(item);
+            });
+        }
+        
+        function updateDropdownLabel() {
+            const checked = document.querySelectorAll('#communeDropdownMenu input[type="checkbox"]:checked');
+            const total = document.querySelectorAll('#communeDropdownMenu input[type="checkbox"]');
+            const label = document.getElementById('dropdownLabel');
+            
+            if (checked.length === 0) {
+                label.textContent = '-- Keine ausgewählt --';
+            } else if (checked.length === total.length) {
+                label.textContent = '-- Alle Gemeinden --';
+            } else {
+                label.textContent = `${checked.length} von ${total.length} ausgewählt`;
+            }
+        }
+        
+        function filterJobs() {
+            const keyword = document.getElementById('searchKeyword').value.toLowerCase();
+            const interest = document.getElementById('filterInterest').value;
+            
+            const selectedCommunes = Array.from(document.querySelectorAll('#communeDropdownMenu input[type="checkbox"]:checked'))
+                .map(cb => cb.value);
+            
+            const interestKeywords = {
+                'it': ['entwickler', 'developer', 'programmier', 'software', 'java', 'python', 'c++', 'c#', 'javascript', 'react', 'angular', 'vue', 'webentwicklung', 'cloud', 'devops', 'kubernetes', 'docker', 'cyber', 'security', 'netzwerk', 'infrastructure', 'it-', 'it ', 'web-entwicklung', 'fullstack'],
+                'sap': ['sap', 'erp', 'datenbankadministration', 'basis', 'abap', 'fiori', 'bw', 'mm', 'fico'],
+                'projekt': ['projekt', 'scrum', 'agile', 'product owner', 'productowner', 'pmo', 'projektmanagement', 'leitung', 'teamleiter', 'führung'],
+                'logistik': ['logistik', 'supply', 'chain', 'einkauf', 'beschaffung', 'warehouse', 'lagerverwaltung', 'shipping', 'transport', 'distribution'],
+                'sonstiges': ['sachbearbeiter', 'referent', 'assistent', 'koordinator', 'berater', 'spezialist', 'fachkraft', 'sachgebiets', 'ausländerbehörde', 'verwaltung']
+            };
+            
+            const filtered = allJobs.filter(job => {
+                const matchKeyword = !keyword || 
+                    job.title.toLowerCase().includes(keyword) ||
+                    (job.description && job.description.toLowerCase().includes(keyword));
+                
+                const matchCommune = selectedCommunes.length === 0 || selectedCommunes.includes(job.commune);
+                
+                let matchInterest = true;
+                if (interest && interestKeywords[interest]) {
+                    const jobText = (job.title + ' ' + (job.description || '')).toLowerCase();
+                    matchInterest = interestKeywords[interest].some(kw => jobText.includes(kw));
+                }
+                
+                return matchKeyword && matchCommune && matchInterest;
+            });
+            
+            displayJobs(filtered);
+        }
+        
+        function updateStats() {
+            document.getElementById('totalJobs').textContent = allJobs.length;
+            
+            const communes = new Set(allJobs.map(j => j.commune));
+            document.getElementById('totalCommunes').textContent = communes.size;
+            
+            const fullTimeCount = allJobs.filter(j => detectJobType(j.title, j.description || '') === 'full-time').length;
+            document.getElementById('fullTimeJobs').textContent = fullTimeCount;
+            
+            const newJobs = allJobs.filter(j => {
+                const discovered = new Date(j.discovered_at);
+                const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+                return discovered > oneDayAgo;
+            });
+            document.getElementById('newJobs').textContent = newJobs.length;
+        }
+        
+        function displayJobs(jobs) {
+            const container = document.getElementById('jobsContainer');
+            
+            if (jobs.length === 0) {
+                showEmptyState('Keine Jobs gefunden. Versuche andere Filter.');
+                return;
+            }
+            
+            const grouped = {};
+            jobs.forEach(job => {
+                if (!grouped[job.commune]) {
+                    grouped[job.commune] = [];
+                }
+                grouped[job.commune].push(job);
+            });
+            
+            let html = '';
+            Object.keys(grouped).sort().forEach(commune => {
+                html += `<h3 style="margin-top: 30px; margin-bottom: 15px; color: #667eea; padding-bottom: 10px; border-bottom: 2px solid #667eea;">${commune}</h3>`;
+                
+                grouped[commune].forEach(job => {
+                    const discoveredDate = new Date(job.discovered_at).toLocaleDateString('de-DE');
+                    
+                    html += `
+                        <div class="job-card">
+                            <div class="job-title">${escapeHtml(job.title)}</div>
+                            <div class="job-meta">
+                                <span class="badge badge-commune">${escapeHtml(job.commune)}</span>
+                                <span style="background: #d4edda; color: #155724; padding: 4px 12px; border-radius: 20px; font-size: 0.85em; font-weight: 600;">✓ Vollzeit</span>
+                                <span class="job-meta-item">📅 ${discoveredDate}</span>
+                            </div>
+                            ${job.description ? `<p style="color: #666; margin-bottom: 10px; font-size: 0.95em;">${escapeHtml(job.description.substring(0, 150))}...</p>` : ''}
+                            <a href="${escapeHtml(job.url)}" target="_blank" class="job-link">➜ Vollständige Ausschreibung</a>
+                        </div>
+                    `;
+                });
+            });
+            
+            container.innerHTML = html;
+        }
+        
+        function showEmptyState(message) {
+            const container = document.getElementById('jobsContainer');
+            container.innerHTML = `
+                <div class="empty-state">
+                    <h2>😕 ${message}</h2>
+                </div>
+            `;
+        }
+        
+        function updateLastUpdated(timestamp) {
+            if (timestamp) {
+                const date = new Date(timestamp);
+                document.getElementById('lastUpdated').textContent = date.toLocaleString('de-DE');
+            }
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function detectJobType(title, description = '') {
+            const lowerTitle = title.toLowerCase();
+            const lowerDesc = description.toLowerCase();
+            const fullText = lowerTitle + ' ' + lowerDesc;
+            
+            const trainingKeywords = ['ausbildung', 'praktikum', 'praktika', 'fachschule', 'fsj', 'berufskolleg', 'anerkennungs'];
+            const hasTraining = trainingKeywords.some(kw => fullText.includes(kw));
+            
+            if (hasTraining) return 'training';
+            
+            const partTimeKeywords = ['teilzeit', 'mini-job', 'minijob', 'stunden', 'prozent'];
+            const hasPartTime = partTimeKeywords.some(kw => fullText.includes(kw));
+            
+            if (hasPartTime) return 'part-time';
+            
+            return 'full-time';
+        }
+    </script>
+</body>
+</html>

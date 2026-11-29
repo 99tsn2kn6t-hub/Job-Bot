@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job-Bot Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            color: #222;
+        }
+        
+        .container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            background: #fff;
+            border-right: 1px solid #ddd;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .main-content {
+            overflow-y: auto;
+        }
+        
+        .header {
+            background: #fff;
+            border-bottom: 1px solid #ddd;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: #222;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .stat {
+            background: #fff;
+            padding: 15px;
+            border: 1px solid #ddd;
+        }
+        
+        .stat-number {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #222;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 0.75em;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .jobs-grid {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .job {
+            background: #fff;
+            border: 1px solid #ddd;
+            padding: 20px;
+        }
+        
+        .job:hover {
+            border-color: #999;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .job-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #222;
+            margin-bottom: 8px;
+        }
+        
+        .job-meta {
+            display: flex;
+            gap: 12px;
+            font-size: 0.85em;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .badge {
+            background: #f0f0f0;
+            color: #333;
+            padding: 3px 8px;
+            border: 1px solid #ddd;
+            font-size: 0.8em;
+        }
+        
+        .job-link {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 8px 12px;
+            background: #222;
+            color: #fff;
+            text-decoration: none;
+            font-size: 0.9em;
+            border: 1px solid #222;
+            transition: all 0.2s;
+        }
+        
+        .job-link:hover {
+            background: #fff;
+            color: #222;
+        }
+        
+        .sidebar-section {
+            margin-bottom: 25px;
+        }
+        
+        .sidebar-title {
+            font-size: 0.75em;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #222;
+        }
+        
+        .region-dropdown {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+            background: #fff;
+            cursor: pointer;
+        }
+        
+        .region-dropdown:focus {
+            outline: none;
+            border-color: #222;
+        }
+        
+        .region-communes {
+            margin-left: 10px;
+            margin-bottom: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+            border-left: 1px solid #ddd;
+            padding-left: 10px;
+        }
+        
+        .region-communes.hidden {
+            display: none;
+        }
+        
+        .commune-item {
+            padding: 6px 0;
+            font-size: 0.85em;
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        .commune-item input[type="checkbox"] {
+            margin-right: 6px;
+            cursor: pointer;
+        }
+        
+        .commune-item label {
+            cursor: pointer;
+            margin: 0;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            background: #fff;
+            color: #222;
+            cursor: pointer;
+            font-size: 0.9em;
+            margin-top: 5px;
+            transition: all 0.2s;
+        }
+        
+        .btn:hover {
+            background: #222;
+            color: #fff;
+            border-color: #222;
+        }
+        
+        .btn.refresh {
+            background: #222;
+            color: #fff;
+        }
+        
+        .btn.refresh:hover {
+            background: #444;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-size: 0.9em;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                display: none;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <div class="sidebar-section">
+                <div class="sidebar-title">Suche</div>
+                <input type="text" id="searchInput" class="search-input" placeholder="Stichwort...">
+            </div>
+            
+            <div class="sidebar-section">
+                <div class="sidebar-title">Regionen & Gemeinden</div>
+                <div id="regionsContainer"></div>
+            </div>
+            
+            <div class="sidebar-section">
+                <div class="sidebar-title">Interessen</div>
+                <select id="interestFilter" class="region-dropdown">
+                    <option value="">-- Alle Bereiche --</option>
+                    <option value="it">IT & Entwicklung</option>
+                    <option value="sap">SAP & Systems</option>
+                    <option value="projekt">Projektmanagement</option>
+                    <option value="logistik">Logistik</option>
+                    <option value="sonstiges">Sonstiges</option>
+                </select>
+            </div>
+            
+            <div class="sidebar-section">
+                <button class="btn refresh" onclick="refreshJobs()">⟳ Aktualisieren</button>
+                <button class="btn" onclick="resetFilters()">↺ Zurücksetzen</button>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="header">
+                <h1>Job-Bot Dashboard</h1>
+                <div style="font-size: 0.85em; color: #999;">
+                    Zuletzt aktualisiert: <span id="lastUpdated">-</span>
+                </div>
+            </div>
+            
+            <div class="content">
+                <div class="stats" id="statsContainer">
+                    <!-- Stats werden hier eingefügt -->
+                </div>
+                
+                <div class="jobs-grid" id="jobsContainer">
+                    <!-- Jobs werden hier eingefügt -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let allJobs = [];
+        let regions = {};
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            loadConfig();
+            loadJobs();
+        });
+        
+        document.getElementById('searchInput').addEventListener('input', filterJobs);
+        document.getElementById('interestFilter').addEventListener('change', filterJobs);
+        
+        function loadConfig() {
+            fetch('config_extended.json')
+                .then(r => r.json())
+                .then(config => {
+                    regions = {};
+                    config.communes.forEach(reg => {
+                        regions[reg.region] = reg.communes.map(c => c.name);
+                    });
+                    renderRegions();
+                })
+                .catch(e => console.error('Config load error:', e));
+        }
+        
+        function renderRegions() {
+            const container = document.getElementById('regionsContainer');
+            container.innerHTML = '';
+            
+            Object.keys(regions).sort().forEach(region => {
+                const regionDiv = document.createElement('div');
+                regionDiv.style.marginBottom = '15px';
+                
+                const regionTitle = document.createElement('div');
+                regionTitle.className = 'sidebar-title';
+                regionTitle.textContent = region;
+                regionTitle.style.cursor = 'pointer';
+                regionTitle.style.marginBottom = '8px';
+                
+                const communesDiv = document.createElement('div');
+                communesDiv.className = 'region-communes';
+                communesDiv.id = 'region-' + region.replace(/\s+/g, '_');
+                
+                regions[region].forEach(commune => {
+                    const item = document.createElement('div');
+                    item.className = 'commune-item';
+                    
+                    const cb = document.createElement('input');
+                    cb.type = 'checkbox';
+                    cb.id = 'cb-' + commune.replace(/\s+/g, '_');
+                    cb.value = commune;
+                    cb.checked = true;
+                    cb.addEventListener('change', filterJobs);
+                    
+                    const label = document.createElement('label');
+                    label.htmlFor = cb.id;
+                    label.textContent = commune;
+                    label.style.marginLeft = '0';
+                    
+                    item.appendChild(cb);
+                    item.appendChild(label);
+                    communesDiv.appendChild(item);
+                });
+                
+                regionTitle.addEventListener('click', () => {
+                    communesDiv.classList.toggle('hidden');
+                });
+                
+                regionDiv.appendChild(regionTitle);
+                regionDiv.appendChild(communesDiv);
+                container.appendChild(regionDiv);
+            });
+        }
+        
+        function loadJobs() {
+            fetch('job_tracker.json')
+                .then(r => r.json())
+                .then(data => {
+                    allJobs = data.jobs || [];
+                    updateStats();
+                    filterJobs();
+                    updateLastUpdated(data.last_checked);
+                })
+                .catch(e => {
+                    document.getElementById('jobsContainer').innerHTML = '<div class="empty-state">Keine Jobs gefunden</div>';
+                });
+        }
+        
+        function filterJobs() {
+            const keyword = document.getElementById('searchInput').value.toLowerCase();
+            const interest = document.getElementById('interestFilter').value;
+            
+            const selectedCommunes = Array.from(document.querySelectorAll('.commune-item input[type="checkbox"]:checked'))
+                .map(cb => cb.value);
+            
+            const interestKeywords = {
+                'it': ['entwickler', 'developer', 'programmier', 'software', 'java', 'python', 'c++', 'javascript', 'react', 'fullstack', 'cloud', 'devops', 'docker', 'security'],
+                'sap': ['sap', 'erp', 'abap', 'fiori'],
+                'projekt': ['projekt', 'scrum', 'agile', 'product owner', 'pmo', 'leitung', 'teamleiter'],
+                'logistik': ['logistik', 'supply', 'chain', 'einkauf', 'warehouse', 'distribution'],
+                'sonstiges': ['sachbearbeiter', 'referent', 'assistent', 'koordinator', 'verwaltung']
+            };
+            
+            const filtered = allJobs.filter(job => {
+                const matchKeyword = !keyword || 
+                    job.title.toLowerCase().includes(keyword);
+                
+                const matchCommune = selectedCommunes.includes(job.commune);
+                
+                let matchInterest = true;
+                if (interest && interestKeywords[interest]) {
+                    const jobText = (job.title + ' ' + (job.description || '')).toLowerCase();
+                    matchInterest = interestKeywords[interest].some(kw => jobText.includes(kw));
+                }
+                
+                return matchKeyword && matchCommune && matchInterest;
+            });
+            
+            displayJobs(filtered);
+        }
+        
+        function displayJobs(jobs) {
+            const container = document.getElementById('jobsContainer');
+            
+            if (jobs.length === 0) {
+                container.innerHTML = '<div class="empty-state">Keine passenden Jobs gefunden</div>';
+                return;
+            }
+            
+            const grouped = {};
+            jobs.forEach(job => {
+                if (!grouped[job.commune]) grouped[job.commune] = [];
+                grouped[job.commune].push(job);
+            });
+            
+            let html = '';
+            Object.keys(grouped).sort().forEach(commune => {
+                grouped[commune].forEach(job => {
+                    const date = new Date(job.discovered_at).toLocaleDateString('de-DE');
+                    html += `
+                        <div class="job">
+                            <div class="job-title">${escapeHtml(job.title)}</div>
+                            <div class="job-meta">
+                                <span class="badge">${escapeHtml(commune)}</span>
+                                <span class="badge">✓ Vollzeit</span>
+                                <span class="badge">${date}</span>
+                            </div>
+                            <a href="${escapeHtml(job.url)}" target="_blank" class="job-link">Zur Ausschreibung →</a>
+                        </div>
+                    `;
+                });
+            });
+            
+            container.innerHTML = html;
+        }
+        
+        function updateStats() {
+            const html = `
+                <div class="stat">
+                    <div class="stat-number">${allJobs.length}</div>
+                    <div class="stat-label">Gesamt</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">${new Set(allJobs.map(j => j.commune)).size}</div>
+                    <div class="stat-label">Orte</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">${allJobs.filter(j => {
+                        const d = new Date(j.discovered_at);
+                        return d > new Date(Date.now() - 24*60*60*1000);
+                    }).length}</div>
+                    <div class="stat-label">Neu (24h)</div>
+                </div>
+            `;
+            document.getElementById('statsContainer').innerHTML = html;
+        }
+        
+        function refreshJobs() {
+            const btn = event.target;
+            btn.disabled = true;
+            setTimeout(() => {
+                loadJobs();
+                btn.disabled = false;
+            }, 1500);
+        }
+        
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('interestFilter').value = '';
+            document.querySelectorAll('.commune-item input[type="checkbox"]').forEach(cb => cb.checked = true);
+            filterJobs();
+        }
+        
+        function updateLastUpdated(timestamp) {
+            if (timestamp) {
+                const date = new Date(timestamp);
+                document.getElementById('lastUpdated').textContent = date.toLocaleString('de-DE');
+            }
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

@@ -47,6 +47,8 @@ class JobTracker:
         """Fügt neuen Job zur Verfolgung hinzu"""
         job['hash'] = self.get_job_hash(job)
         job['discovered_at'] = datetime.now().isoformat()
+        if 'source' not in job:
+            job['source'] = 'public'
         self.jobs_data['jobs'].append(job)
         self.jobs_data['last_checked'] = datetime.now().isoformat()
         self._save_tracking()
