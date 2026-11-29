@@ -84,9 +84,9 @@
             background: white;
             border-bottom: 1px solid #e9ecef;
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
             gap: 20px;
-            align-items: flex-end;
+            align-items: flex-start;
         }
         
         .control-group {
@@ -180,18 +180,6 @@
             transform: translateY(-2px);
         }
         
-        .job-card.full-time {
-            border-left-color: #28a745;
-        }
-        
-        .job-card.part-time {
-            border-left-color: #ffc107;
-        }
-        
-        .job-card.training {
-            border-left-color: #17a2b8;
-        }
-        
         .job-title {
             font-size: 1.2em;
             font-weight: 600;
@@ -228,21 +216,6 @@
             color: #0066cc;
         }
         
-        .badge-full-time {
-            background: #d4edda;
-            color: #155724;
-        }
-        
-        .badge-part-time {
-            background: #fff3cd;
-            color: #856404;
-        }
-        
-        .badge-training {
-            background: #d1ecf1;
-            color: #0c5460;
-        }
-        
         .job-link {
             display: inline-block;
             margin-top: 10px;
@@ -267,13 +240,6 @@
             color: #999;
         }
         
-        .empty-state svg {
-            width: 80px;
-            height: 80px;
-            margin-bottom: 20px;
-            opacity: 0.5;
-        }
-        
         .empty-state h2 {
             font-size: 1.5em;
             margin-bottom: 10px;
@@ -288,31 +254,40 @@
             border-top: 1px solid #e9ecef;
         }
         
-        .loading {
-            text-align: center;
-            padding: 40px;
-            color: #667eea;
-        }
-        
-        .spinner {
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #667eea;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 20px;
-        }
-        
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-        
         .last-updated {
             font-size: 0.85em;
             color: #999;
             margin-top: 10px;
+        }
+        
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            border: 1px solid #e9ecef;
+            transition: all 0.2s ease;
+        }
+        
+        .checkbox-wrapper:hover {
+            background: #f0f4ff;
+            border-color: #667eea;
+        }
+        
+        .checkbox-wrapper input[type="checkbox"] {
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+        }
+        
+        .checkbox-wrapper label {
+            cursor: pointer;
+            margin: 0;
+            font-weight: 500;
+            font-size: 0.9em;
         }
         
         @media (max-width: 768px) {
@@ -368,10 +343,10 @@
             </div>
             
             <div class="control-group">
-                <label for="filterCommune">📍 Nach Gemeinde filtern:</label>
-                <select id="filterCommune">
-                    <option value="">-- Alle Gemeinden --</option>
-                </select>
+                <label>📍 Gemeinden auswählen:</label>
+                <div id="communeCheckboxes" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; padding: 8px; background: #f8f9fa; border-radius: 8px;">
+                    <!-- Checkboxes werden hier eingefügt -->
+                </div>
             </div>
             
             <div class="control-group">
@@ -413,18 +388,14 @@
     <script>
         let allJobs = [];
         
-        // Lade Jobs beim Start
         document.addEventListener('DOMContentLoaded', function() {
             loadJobs();
         });
         
-        // Event Listener für Filter
         document.getElementById('searchKeyword').addEventListener('input', filterJobs);
-        document.getElementById('filterCommune').addEventListener('change', filterJobs);
         document.getElementById('filterInterest').addEventListener('change', filterJobs);
         
         function loadJobs() {
-            // Versuche Jobs aus job_tracker.json zu laden
             fetch('job_tracker.json')
                 .then(response => response.json())
                 .then(data => {
@@ -436,7 +407,7 @@
                 })
                 .catch(error => {
                     console.error('Fehler beim Laden:', error);
-                    showEmptyState('Keine Jobs gefunden. Führe zunächst job_scraper_improved.py aus.');
+                    showEmptyState('Keine Jobs gefunden. Führe zunächst job_scraper_smart.py aus.');
                 });
         }
         
@@ -445,7 +416,6 @@
             btn.classList.add('btn-loading');
             btn.textContent = '⏳ Lädt...';
             
-            // Simuliere Refresh (in Produktion würde das den Python-Script aufrufen)
             setTimeout(() => {
                 loadJobs();
                 btn.classList.remove('btn-loading');
@@ -455,13 +425,12 @@
         
         function resetFilters() {
             document.getElementById('searchKeyword').value = '';
-            document.getElementById('filterCommune').value = '';
+            document.querySelectorAll('#communeCheckboxes input[type="checkbox"]').forEach(cb => cb.checked = true);
             document.getElementById('filterInterest').value = '';
             filterJobs();
         }
         
         function populateFilters() {
-            // Alle bekannten Gemeinden (aus config)
             const allCommunes = [
                 "Waiblingen",
                 "Korb", 
@@ -474,51 +443,56 @@
                 "Backnang"
             ];
             
-            const select = document.getElementById('filterCommune');
+            const container = document.getElementById('communeCheckboxes');
             allCommunes.forEach(commune => {
-                const option = document.createElement('option');
-                option.value = commune;
-                option.textContent = commune;
-                select.appendChild(option);
+                const wrapper = document.createElement('div');
+                wrapper.className = 'checkbox-wrapper';
+                
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.id = 'commune_' + commune.replace(/\s+/g, '_');
+                checkbox.value = commune;
+                checkbox.checked = true;
+                checkbox.addEventListener('change', filterJobs);
+                
+                const label = document.createElement('label');
+                label.htmlFor = checkbox.id;
+                label.textContent = commune;
+                
+                wrapper.appendChild(checkbox);
+                wrapper.appendChild(label);
+                container.appendChild(wrapper);
             });
-        }
-        
-        function detectJobType(title, description = '') {
-            const lowerTitle = title.toLowerCase();
-            const lowerDesc = description.toLowerCase();
-            const fullText = lowerTitle + ' ' + lowerDesc;
-            
-            // Keywords für Ausbildung/Praktika
-            const trainingKeywords = ['ausbildung', 'praktikum', 'praktika', 'fachschule', 'fsj', 'berufskolleg', 'anerkennungs'];
-            const hasTraining = trainingKeywords.some(kw => fullText.includes(kw));
-            
-            if (hasTraining) return 'training';
-            
-            // Keywords für Teilzeit
-            const partTimeKeywords = ['teilzeit', 'mini-job', 'minijob', 'stunden', 'prozent'];
-            const hasPartTime = partTimeKeywords.some(kw => fullText.includes(kw));
-            
-            if (hasPartTime) return 'part-time';
-            
-            return 'full-time';
         }
         
         function filterJobs() {
             const keyword = document.getElementById('searchKeyword').value.toLowerCase();
-            const commune = document.getElementById('filterCommune').value;
-            const type = document.getElementById('filterInterest').value;
+            const interest = document.getElementById('filterInterest').value;
+            
+            const selectedCommunes = Array.from(document.querySelectorAll('#communeCheckboxes input[type="checkbox"]:checked'))
+                .map(cb => cb.value);
+            
+            const interestKeywords = {
+                'it': ['it', 'entwickler', 'developer', 'programmier', 'system', 'admin', 'netzwerk', 'datenbank', 'java', 'python', 'c++', 'javascript', 'react', 'angular', 'webentwicklung', 'softwareentwicklung', 'cloud', 'devops', 'infrastructure', 'cyber', 'security'],
+                'sap': ['sap', 'erp', 'datenbankadministration', 'basis', 'abap', 'fiori'],
+                'projekt': ['projekt', 'scrum', 'agile', 'management', 'teamleiter', 'leitung'],
+                'logistik': ['logistik', 'supply', 'chain', 'einkauf', 'beschaffung', 'warehouse', 'lagerverwaltung']
+            };
             
             const filtered = allJobs.filter(job => {
                 const matchKeyword = !keyword || 
                     job.title.toLowerCase().includes(keyword) ||
                     (job.description && job.description.toLowerCase().includes(keyword));
                 
-                const matchCommune = !commune || job.commune === commune;
+                const matchCommune = selectedCommunes.includes(job.commune);
                 
-                const jobType = detectJobType(job.title, job.description || '');
-                const matchType = !type || jobType === type;
+                let matchInterest = true;
+                if (interest && interestKeywords[interest]) {
+                    const jobText = (job.title + ' ' + (job.description || '')).toLowerCase();
+                    matchInterest = interestKeywords[interest].some(kw => jobText.includes(kw));
+                }
                 
-                return matchKeyword && matchCommune && matchType;
+                return matchKeyword && matchCommune && matchInterest;
             });
             
             displayJobs(filtered);
@@ -562,27 +536,14 @@
                 html += `<h3 style="margin-top: 30px; margin-bottom: 15px; color: #667eea; padding-bottom: 10px; border-bottom: 2px solid #667eea;">${commune}</h3>`;
                 
                 grouped[commune].forEach(job => {
-                    const jobType = detectJobType(job.title, job.description || '');
-                    const typeLabel = {
-                        'full-time': 'Vollzeit',
-                        'part-time': 'Teilzeit',
-                        'training': 'Ausbildung/Praktikum'
-                    }[jobType];
-                    
-                    const badgeClass = {
-                        'full-time': 'badge-full-time',
-                        'part-time': 'badge-part-time',
-                        'training': 'badge-training'
-                    }[jobType];
-                    
                     const discoveredDate = new Date(job.discovered_at).toLocaleDateString('de-DE');
                     
                     html += `
-                        <div class="job-card ${jobType}">
+                        <div class="job-card">
                             <div class="job-title">${escapeHtml(job.title)}</div>
                             <div class="job-meta">
                                 <span class="badge badge-commune">${escapeHtml(job.commune)}</span>
-                                <span class="badge ${badgeClass}">${typeLabel}</span>
+                                <span style="background: #d4edda; color: #155724; padding: 4px 12px; border-radius: 20px; font-size: 0.85em; font-weight: 600;">✓ Vollzeit</span>
                                 <span class="job-meta-item">📅 ${discoveredDate}</span>
                             </div>
                             ${job.description ? `<p style="color: #666; margin-bottom: 10px; font-size: 0.95em;">${escapeHtml(job.description.substring(0, 150))}...</p>` : ''}
@@ -615,6 +576,24 @@
             const div = document.createElement('div');
             div.textContent = text;
             return div.innerHTML;
+        }
+        
+        function detectJobType(title, description = '') {
+            const lowerTitle = title.toLowerCase();
+            const lowerDesc = description.toLowerCase();
+            const fullText = lowerTitle + ' ' + lowerDesc;
+            
+            const trainingKeywords = ['ausbildung', 'praktikum', 'praktika', 'fachschule', 'fsj', 'berufskolleg', 'anerkennungs'];
+            const hasTraining = trainingKeywords.some(kw => fullText.includes(kw));
+            
+            if (hasTraining) return 'training';
+            
+            const partTimeKeywords = ['teilzeit', 'mini-job', 'minijob', 'stunden', 'prozent'];
+            const hasPartTime = partTimeKeywords.some(kw => fullText.includes(kw));
+            
+            if (hasPartTime) return 'part-time';
+            
+            return 'full-time';
         }
     </script>
 </body>
