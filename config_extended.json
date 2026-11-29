@@ -1,115 +1,230 @@
 {
-  "communes": {
-    "backnang": {
-      "name": "Backnang",
-      "url": "https://www.backnang.de/",
-      "job_path": "/de/jobs",
-      "selectors": {
-        "job_container": ".job-item",
-        "title": ".job-title",
-        "link": "a",
-        "date": ".publish-date"
-      },
-      "enabled": true
+  "communes": [
+    {
+      "region": "Rems-Murr Kreis",
+      "communes": [
+        { "name": "Waiblingen", "url": "https://www.waiblingen.de/karriere" },
+        { "name": "Korb", "url": "https://www.korb.de/karriere" },
+        { "name": "Fellbach", "url": "https://karriere.fellbach.de/" },
+        { "name": "Remseck am Neckar", "url": "https://www.remseck.de/karriere" },
+        { "name": "Weinstadt", "url": "https://www.weinstadt.de/karriere" },
+        { "name": "Schorndorf", "url": "https://www.schorndorf.de/karriere" },
+        { "name": "Welzheim", "url": "https://www.welzheim.de/karriere" },
+        { "name": "Winnenden", "url": "https://www.winnenden.de/karriere" },
+        { "name": "Backnang", "url": "https://www.backnang.de/karriere" },
+        { "name": "Auenwald", "url": "https://www.auenwald.de/karriere" },
+        { "name": "Althütte", "url": "https://www.althuette.de/karriere" },
+        { "name": "Aspach", "url": "https://www.aspach.de/karriere" },
+        { "name": "Berglen", "url": "https://www.berglen.de/karriere" },
+        { "name": "Burgstetten", "url": "https://www.burgstetten.de/karriere" },
+        { "name": "Kernen im Remstal", "url": "https://www.kernen.de/karriere" },
+        { "name": "Kirchberg an der Murr", "url": "https://www.kirchberg-murr.de/karriere" },
+        { "name": "Leutenbach", "url": "https://www.leutenbach.de/karriere" },
+        { "name": "Murrhardt", "url": "https://www.murrhardt.de/karriere" },
+        { "name": "Oppenweiler", "url": "https://www.oppenweiler.de/karriere" },
+        { "name": "Plüderhausen", "url": "https://www.pluederhausen.de/karriere" },
+        { "name": "Schwaikheim", "url": "https://www.schwaikheim.de/karriere" },
+        { "name": "Urbach", "url": "https://www.urbach.de/karriere" },
+        { "name": "Weissach im Tal", "url": "https://www.weissach-tal.de/karriere" },
+        { "name": "Welzheim", "url": "https://www.welzheim.de/karriere" },
+        { "name": "Winterbach", "url": "https://www.winterbach.de/karriere" }
+      ]
     },
-    "fellbach": {
-      "name": "Fellbach",
-      "url": "https://www.mein-check-in.de/fellbach",
-      "job_path": "/x/stellenangebote",
-      "selectors": {
-        "job_container": "[data-job-item]",
-        "title": ".job-title",
-        "link": "a[href*='job']",
-        "date": ".date"
-      },
-      "enabled": true
+    {
+      "region": "Ostalbkreis",
+      "communes": [
+        { "name": "Aalen", "url": "https://www.aalen.de/karriere" },
+        { "name": "Schwäbisch Gmünd", "url": "https://www.schwabisch-gmuend.de/karriere" },
+        { "name": "Ellwangen (Jagst)", "url": "https://www.ellwangen.de/karriere" },
+        { "name": "Abtsgmünd", "url": "https://www.abtsgmuend.de/karriere" },
+        { "name": "Adelmannsfelden", "url": "https://www.adelmannsfelden.de/karriere" },
+        { "name": "Bartholomä", "url": "https://www.bartholomae.de/karriere" },
+        { "name": "Böbingen an der Rems", "url": "https://www.boebingen.de/karriere" },
+        { "name": "Bopfingen", "url": "https://www.bopfingen.de/karriere" },
+        { "name": "Durlangen", "url": "https://www.durlangen.de/karriere" },
+        { "name": "Essingen", "url": "https://www.essingen.de/karriere" },
+        { "name": "Göggingen", "url": "https://www.goeggingen.de/karriere" },
+        { "name": "Gschwend", "url": "https://www.gschwend.de/karriere" },
+        { "name": "Heubach", "url": "https://www.heubach.de/karriere" },
+        { "name": "Heuchlingen", "url": "https://www.heuchlingen.de/karriere" },
+        { "name": "Hüttlingen", "url": "https://www.huettlingen.de/karriere" },
+        { "name": "Iggingen", "url": "https://www.iggingen.de/karriere" },
+        { "name": "Jagstzell", "url": "https://www.jagstzell.de/karriere" },
+        { "name": "Kirchheim am Ries", "url": "https://www.kirchheim-ries.de/karriere" },
+        { "name": "Lauchheim", "url": "https://www.lauchheim.de/karriere" },
+        { "name": "Leinzell", "url": "https://www.leinzell.de/karriere" },
+        { "name": "Lorch", "url": "https://www.lorch.de/karriere" },
+        { "name": "Mögglingen", "url": "https://www.moegglingen.de/karriere" },
+        { "name": "Mutlangen", "url": "https://www.mutlangen.de/karriere" }
+      ]
     },
-    "korb": {
-      "name": "Korb",
-      "url": "https://www.korb.de/aktuelles/jobs",
-      "job_path": "",
-      "selectors": {
-        "job_container": ".job-entry",
-        "title": "h3",
-        "link": "a",
-        "date": ".date"
-      },
-      "enabled": true
+    {
+      "region": "Landkreis Esslingen",
+      "communes": [
+        { "name": "Esslingen am Neckar", "url": "https://www.esslingen.de/karriere" },
+        { "name": "Filderstadt", "url": "https://www.filderstadt.de/karriere" },
+        { "name": "Kirchheim unter Teck", "url": "https://www.kirchheim-teck.de/karriere" },
+        { "name": "Nürtingen", "url": "https://www.nuertingen.de/karriere" },
+        { "name": "Plochingen", "url": "https://www.plochingen.de/karriere" },
+        { "name": "Weilheim an der Teck", "url": "https://www.weilheim-teck.de/karriere" },
+        { "name": "Aichtal", "url": "https://www.aichtal.de/karriere" },
+        { "name": "Aichwald", "url": "https://www.aichwald.de/karriere" },
+        { "name": "Altbach", "url": "https://www.altbach.de/karriere" },
+        { "name": "Baltmannsweiler", "url": "https://www.baltmannsweiler.de/karriere" },
+        { "name": "Beuren", "url": "https://www.beuren.de/karriere" },
+        { "name": "Denkendorf", "url": "https://www.denkendorf.de/karriere" },
+        { "name": "Deizisau", "url": "https://www.deizisau.de/karriere" },
+        { "name": "Erkenbrechtsweiler", "url": "https://www.erkenbrechtsweiler.de/karriere" },
+        { "name": "Esslingenbach", "url": "https://www.esslingenbach.de/karriere" },
+        { "name": "Frickenhausen", "url": "https://www.frickenhausen.de/karriere" },
+        { "name": "Gingen an der Fils", "url": "https://www.gingen.de/karriere" },
+        { "name": "Göppingen", "url": "https://www.goeppingen.de/karriere" },
+        { "name": "Gruibingen", "url": "https://www.gruibingen.de/karriere" },
+        { "name": "Hochdorf", "url": "https://www.hochdorf.de/karriere" }
+      ]
     },
-    "welzheim": {
-      "name": "Welzheim",
-      "url": "https://www.welzheim.de/stadt/rathaus-service/stellenausschreibungen",
-      "job_path": "",
-      "selectors": {
-        "job_container": ".vacancy",
-        "title": ".vacancy-title",
-        "link": "a",
-        "date": ".publish-date"
-      },
-      "enabled": true
+    {
+      "region": "Landkreis Göppingen",
+      "communes": [
+        { "name": "Göppingen", "url": "https://www.goeppingen.de/karriere" },
+        { "name": "Bad Boll", "url": "https://www.bad-boll.de/karriere" },
+        { "name": "Bad Überkingen", "url": "https://www.bad-ueberkuningen.de/karriere" },
+        { "name": "Adelberg", "url": "https://www.adelberg.de/karriere" },
+        { "name": "Aichelberg", "url": "https://www.aichelberg.de/karriere" },
+        { "name": "Albershausen", "url": "https://www.albershausen.de/karriere" },
+        { "name": "Birenbach", "url": "https://www.birenbach.de/karriere" },
+        { "name": "Böhmenkirch", "url": "https://www.boehmenkirch.de/karriere" },
+        { "name": "Deggingen", "url": "https://www.deggingen.de/karriere" },
+        { "name": "Diegelbach", "url": "https://www.diegelbach.de/karriere" },
+        { "name": "Dürnau", "url": "https://www.duernau.de/karriere" },
+        { "name": "Ebersbach an der Fils", "url": "https://www.ebersbach.de/karriere" },
+        { "name": "Eislingen/Fils", "url": "https://www.eislingen.de/karriere" },
+        { "name": "Eschenbach", "url": "https://www.eschenbach.de/karriere" },
+        { "name": "Freudenbuch", "url": "https://www.freudenbuch.de/karriere" },
+        { "name": "Gammelshausen", "url": "https://www.gammelshausen.de/karriere" },
+        { "name": "Gingen an der Fils", "url": "https://www.gingen.de/karriere" },
+        { "name": "Gruibingen", "url": "https://www.gruibingen.de/karriere" },
+        { "name": "Heiningen", "url": "https://www.heiningen.de/karriere" },
+        { "name": "Hohenstadt", "url": "https://www.hohenstadt.de/karriere" }
+      ]
     },
-    "winnenden": {
-      "name": "Winnenden",
-      "url": "https://www.winnenden.de/",
-      "job_path": "/karriere/stellenangebote",
-      "selectors": {
-        "job_container": ".job-listing",
-        "title": "h4",
-        "link": "a[href*='job']",
-        "date": ".posted-date"
-      },
-      "enabled": true
+    {
+      "region": "Stuttgart",
+      "communes": [
+        { "name": "Stuttgart (Landeshauptstadt)", "url": "https://www.stuttgart.de/karriere" }
+      ]
     }
-  },
-  "email": {
-    "enabled": true,
-    "provider": "gmail",
-    "sender_email": "dein-gmail@gmail.com",
-    "app_password": "xxxx xxxx xxxx xxxx",
-    "recipients": [
-      "deine-email@example.com"
+  ],
+  "filters": {
+    "include_keywords": [
+      "it",
+      "entwickler",
+      "developer",
+      "programmier",
+      "software",
+      "java",
+      "python",
+      "c++",
+      "c#",
+      "javascript",
+      "react",
+      "angular",
+      "vue",
+      "webentwicklung",
+      "cloud",
+      "devops",
+      "kubernetes",
+      "docker",
+      "cyber",
+      "security",
+      "netzwerk",
+      "infrastructure",
+      "web-entwicklung",
+      "fullstack",
+      "sap",
+      "erp",
+      "datenbankadministration",
+      "basis",
+      "abap",
+      "fiori",
+      "bw",
+      "mm",
+      "fico",
+      "projekt",
+      "scrum",
+      "agile",
+      "product owner",
+      "productowner",
+      "pmo",
+      "projektmanagement",
+      "leitung",
+      "teamleiter",
+      "führung",
+      "logistik",
+      "supply",
+      "chain",
+      "einkauf",
+      "beschaffung",
+      "warehouse",
+      "lagerverwaltung",
+      "shipping",
+      "transport",
+      "distribution",
+      "sachbearbeiter",
+      "referent",
+      "assistent",
+      "koordinator",
+      "berater",
+      "spezialist",
+      "fachkraft",
+      "sachgebiets",
+      "ausländerbehörde",
+      "verwaltung"
     ],
-    "smtp_server": "smtp.gmail.com",
-    "smtp_port": 587,
-    "daily_digest": true,
-    "digest_time": "08:00"
-  },
-  "homeassistant": {
-    "enabled": true,
-    "url": "http://192.168.178.201:8123",
-    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-    "notify_service": "notify.mobile_app_iphone",
-    "automation_enabled": true,
-    "dashboard_name": "job_bot"
-  },
-  "github": {
-    "repository": "dein-username/Job-Bot",
-    "token": "ghp_xxxxxxxxxxxxxxxxxxxx",
-    "enable_job_archiving": true,
-    "archive_path": "data/jobs_archive.json"
-  },
-  "scraper": {
-    "request_timeout": 30,
-    "retries": 3,
-    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-    "headless_browser": false,
-    "javascript_enabled": true,
-    "cache_enabled": true,
-    "cache_duration_hours": 6
-  },
-  "logging": {
-    "enabled": true,
-    "level": "INFO",
-    "file": "job_bot.log",
-    "max_size_mb": 10,
-    "backup_count": 5
-  },
-  "schedule": {
-    "type": "cron",
-    "daily_checks": [
-      "08:00",
-      "14:00",
-      "20:00"
+    "exclude_keywords": [
+      "pädagog",
+      "lehrer",
+      "schule",
+      "erzieher",
+      "kindergarten",
+      "ausbildung",
+      "praktikum",
+      "praktika",
+      "fachschule",
+      "fsj",
+      "berufskolleg",
+      "anerkennungs",
+      "teilzeit",
+      "mini-job",
+      "minijob",
+      "stunden",
+      "prozent",
+      "aushilfe",
+      "befristet",
+      "studentische",
+      "wissenschaftliche",
+      "förderung",
+      "bewerbung",
+      "bewerbungsfristen",
+      "initiativbewerbung",
+      "bewerbungsunterlagen",
+      "dein einstieg",
+      "unser einstieg",
+      "ausblick",
+      "perspektive",
+      "benefits",
+      "unser team",
+      "arbeitsgebiete",
+      "tätigkeitsbereich",
+      "aufgabenbereiche",
+      "ihre aufgaben",
+      "ihre stärken",
+      "ihre qualifikation",
+      "sind sie",
+      "bist du",
+      "stellenanzeige",
+      "job-info",
+      "unsere unternehmenskultur"
     ]
   }
 }
