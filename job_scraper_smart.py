@@ -81,11 +81,21 @@ class JobFilter:
         if job_type != 'full-time':
             return False
         
-        # 3. EINSCHLIESSEN: Prüfe auf Interessensgebiete
-        # Wenn keine Include-Keywords definiert sind, zeige alles (das wurde ausgeschlossen)
+        # 3. EINSCHLIESSEN: Muss eines der Interessensgebiete enthalten!
+        # Das ist NICHT optional - nur relevante Jobs!
         if self.include_keywords:
             has_match = any(keyword in full_text for keyword in self.include_keywords)
-            return has_match
+            # Wenn kein Include-Keyword gefunden, aber auch kein Ausschlusskriterium
+            # → trotzdem raus (nicht relevant)
+            if not has_match:
+                # Aber: Sachbearbeiter könnte relevant sein
+                # Prüfe ob es eine konkrete Position mit Bezug ist
+                if 'sachbearbeiter' in full_text or 'leitung' in full_text or 'referent' in full_text:
+                    # Das könnte OK sein - aber nur wenn nicht zu viel Text
+                    if len(title) < 150 and not any(x in full_text for x in ['benefits', 'einstieg', 'arbeiten bei', 'unser']):
+                        # Generelles "sachbearbeiter" OK, aber nur mit konkretem Bereich
+                        return True
+                return False
         
         return True
     
@@ -129,6 +139,7 @@ class SmartJobScraper:
             jobs = self.scrape_commune(commune_config)
             
             filtered_jobs = [j for j in jobs if self.filter.should_include_job(j)]
+            removed_jobs = len(jobs) - len(filtered_jobs)
             
             for job in filtered_jobs:
                 if self.tracker.is_new_job(job):
@@ -136,8 +147,8 @@ class SmartJobScraper:
                     self.tracker.add_job(job)
                     print(f"  ✨ NEW: {job['title']}")
             
-            if jobs and not filtered_jobs:
-                print(f"  ⏭️  {len(jobs)} Jobs gefunden, aber alle gefiltert")
+            if jobs and removed_jobs > 0:
+                print(f"  ⏭️  {removed_jobs} Jobs gefiltert (nicht relevant)")
             elif not jobs:
                 print(f"  ℹ️ Keine Jobs gefunden")
     
