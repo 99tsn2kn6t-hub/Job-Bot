@@ -461,10 +461,21 @@
         }
         
         function populateFilters() {
-            const communes = [...new Set(allJobs.map(j => j.commune))].sort();
-            const select = document.getElementById('filterCommune');
+            // Alle bekannten Gemeinden (aus config)
+            const allCommunes = [
+                "Waiblingen",
+                "Korb", 
+                "Fellbach",
+                "Remseck am Neckar",
+                "Weinstadt",
+                "Schorndorf",
+                "Welzheim",
+                "Winnenden",
+                "Backnang"
+            ];
             
-            communes.forEach(commune => {
+            const select = document.getElementById('filterCommune');
+            allCommunes.forEach(commune => {
                 const option = document.createElement('option');
                 option.value = commune;
                 option.textContent = commune;
