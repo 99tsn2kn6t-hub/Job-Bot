@@ -343,10 +343,11 @@
             </div>
             
             <div class="control-group">
-                <label>📍 Gemeinden auswählen:</label>
-                <div id="communeCheckboxes" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; padding: 8px; background: #f8f9fa; border-radius: 8px;">
-                    <!-- Checkboxes werden hier eingefügt -->
-                </div>
+                <label for="communeFilter">📍 Gemeinden auswählen:</label>
+                <select id="communeFilter" multiple style="min-height: 40px; padding: 8px;">
+                    <!-- Options werden hier eingefügt -->
+                </select>
+                <small style="color: #999; margin-top: 4px; display: block;">💡 Tipp: Ctrl/Cmd + Click zum Auswählen mehrerer Gemeinden</small>
             </div>
             
             <div class="control-group">
@@ -357,6 +358,7 @@
                     <option value="sap">📊 SAP & Systems</option>
                     <option value="projekt">📋 Projektmanagement</option>
                     <option value="logistik">🚚 Logistik & Supply Chain</option>
+                    <option value="sonstiges">📌 Sonstiges</option>
                 </select>
             </div>
             
@@ -394,6 +396,7 @@
         
         document.getElementById('searchKeyword').addEventListener('input', filterJobs);
         document.getElementById('filterInterest').addEventListener('change', filterJobs);
+        document.getElementById('communeFilter').addEventListener('change', filterJobs);
         
         function loadJobs() {
             fetch('job_tracker.json')
@@ -425,7 +428,8 @@
         
         function resetFilters() {
             document.getElementById('searchKeyword').value = '';
-            document.querySelectorAll('#communeCheckboxes input[type="checkbox"]').forEach(cb => cb.checked = true);
+            const select = document.getElementById('communeFilter');
+            Array.from(select.options).forEach(option => option.selected = true);
             document.getElementById('filterInterest').value = '';
             filterJobs();
         }
@@ -443,25 +447,13 @@
                 "Backnang"
             ];
             
-            const container = document.getElementById('communeCheckboxes');
+            const select = document.getElementById('communeFilter');
             allCommunes.forEach(commune => {
-                const wrapper = document.createElement('div');
-                wrapper.className = 'checkbox-wrapper';
-                
-                const checkbox = document.createElement('input');
-                checkbox.type = 'checkbox';
-                checkbox.id = 'commune_' + commune.replace(/\s+/g, '_');
-                checkbox.value = commune;
-                checkbox.checked = true;
-                checkbox.addEventListener('change', filterJobs);
-                
-                const label = document.createElement('label');
-                label.htmlFor = checkbox.id;
-                label.textContent = commune;
-                
-                wrapper.appendChild(checkbox);
-                wrapper.appendChild(label);
-                container.appendChild(wrapper);
+                const option = document.createElement('option');
+                option.value = commune;
+                option.textContent = commune;
+                option.selected = true;
+                select.appendChild(option);
             });
         }
         
@@ -469,14 +461,15 @@
             const keyword = document.getElementById('searchKeyword').value.toLowerCase();
             const interest = document.getElementById('filterInterest').value;
             
-            const selectedCommunes = Array.from(document.querySelectorAll('#communeCheckboxes input[type="checkbox"]:checked'))
-                .map(cb => cb.value);
+            const selectedCommunes = Array.from(document.getElementById('communeFilter').selectedOptions)
+                .map(option => option.value);
             
             const interestKeywords = {
                 'it': ['it', 'entwickler', 'developer', 'programmier', 'system', 'admin', 'netzwerk', 'datenbank', 'java', 'python', 'c++', 'javascript', 'react', 'angular', 'webentwicklung', 'softwareentwicklung', 'cloud', 'devops', 'infrastructure', 'cyber', 'security'],
                 'sap': ['sap', 'erp', 'datenbankadministration', 'basis', 'abap', 'fiori'],
                 'projekt': ['projekt', 'scrum', 'agile', 'management', 'teamleiter', 'leitung'],
-                'logistik': ['logistik', 'supply', 'chain', 'einkauf', 'beschaffung', 'warehouse', 'lagerverwaltung']
+                'logistik': ['logistik', 'supply', 'chain', 'einkauf', 'beschaffung', 'warehouse', 'lagerverwaltung'],
+                'sonstiges': ['sachbearbeiter', 'referent', 'assistent', 'koordinator', 'berater', 'spezialist', 'fachkraft']
             };
             
             const filtered = allJobs.filter(job => {
@@ -484,7 +477,7 @@
                     job.title.toLowerCase().includes(keyword) ||
                     (job.description && job.description.toLowerCase().includes(keyword));
                 
-                const matchCommune = selectedCommunes.includes(job.commune);
+                const matchCommune = selectedCommunes.length === 0 || selectedCommunes.includes(job.commune);
                 
                 let matchInterest = true;
                 if (interest && interestKeywords[interest]) {
