@@ -272,11 +272,6 @@
             </div>
             
             <div class="sidebar-section">
-                <div class="sidebar-title">Regionen & Gemeinden</div>
-                <div id="regionsContainer"></div>
-            </div>
-            
-            <div class="sidebar-section">
                 <div class="sidebar-title">Interessen</div>
                 <select id="interestFilter" class="region-dropdown">
                     <option value="">-- Alle Bereiche --</option>
@@ -286,6 +281,11 @@
                     <option value="logistik">Logistik</option>
                     <option value="sonstiges">Sonstiges</option>
                 </select>
+            </div>
+            
+            <div class="sidebar-section">
+                <div class="sidebar-title">Regionen & Gemeinden</div>
+                <div id="regionsContainer"></div>
             </div>
             
             <div class="sidebar-section">
@@ -343,7 +343,16 @@
             const container = document.getElementById('regionsContainer');
             container.innerHTML = '';
             
-            Object.keys(regions).sort().forEach(region => {
+            // Priority order: Stuttgart and Rems-Murr first
+            const priorityRegions = ['Stuttgart', 'Rems-Murr Kreis'];
+            const otherRegions = Object.keys(regions)
+                .filter(r => !priorityRegions.includes(r))
+                .sort();
+            
+            const orderedRegions = [...priorityRegions, ...otherRegions]
+                .filter(r => regions[r]); // only include regions that exist
+            
+            orderedRegions.forEach(region => {
                 const regionDiv = document.createElement('div');
                 regionDiv.style.marginBottom = '15px';
                 
