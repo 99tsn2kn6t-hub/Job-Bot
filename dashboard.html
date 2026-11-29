@@ -260,34 +260,83 @@
             margin-top: 10px;
         }
         
-        .checkbox-wrapper {
+        .custom-dropdown {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+        
+        .dropdown-button {
+            padding: 10px 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+        
+        .dropdown-button:hover {
+            border-color: #667eea;
+        }
+        
+        .dropdown-button.active {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 2px solid #667eea;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            margin-top: -2px;
+            padding: 10px;
+            z-index: 1000;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .dropdown-menu.active {
+            display: block;
+        }
+        
+        .dropdown-menu-item {
             display: flex;
             align-items: center;
             gap: 8px;
             padding: 8px;
-            background: white;
-            border-radius: 6px;
             cursor: pointer;
-            border: 1px solid #e9ecef;
+            border-radius: 6px;
             transition: all 0.2s ease;
         }
         
-        .checkbox-wrapper:hover {
+        .dropdown-menu-item:hover {
             background: #f0f4ff;
-            border-color: #667eea;
         }
         
-        .checkbox-wrapper input[type="checkbox"] {
+        .dropdown-menu-item input[type="checkbox"] {
             cursor: pointer;
             width: 18px;
             height: 18px;
         }
         
-        .checkbox-wrapper label {
+        .dropdown-menu-item label {
             cursor: pointer;
             margin: 0;
             font-weight: 500;
             font-size: 0.9em;
+            flex: 1;
         }
         
         @media (max-width: 768px) {
@@ -343,10 +392,16 @@
             </div>
             
             <div class="control-group">
-                <label for="communeFilter">📍 Gemeinden auswählen:</label>
-                <select id="communeFilter" multiple style="min-height: 40px; padding: 8px;">
-                    <!-- Options werden hier eingefügt -->
-                </select>
+                <label for="communeDropdown">📍 Gemeinden auswählen:</label>
+                <div class="custom-dropdown">
+                    <div class="dropdown-button" id="communeDropdownBtn">
+                        <span id="dropdownLabel">-- Alle Gemeinden --</span>
+                        <span style="font-size: 0.8em;">▼</span>
+                    </div>
+                    <div class="dropdown-menu" id="communeDropdownMenu">
+                        <!-- Checkboxes werden hier eingefügt -->
+                    </div>
+                </div>
             </div>
             
             <div class="control-group">
@@ -395,7 +450,23 @@
         
         document.getElementById('searchKeyword').addEventListener('input', filterJobs);
         document.getElementById('filterInterest').addEventListener('change', filterJobs);
-        document.getElementById('communeFilter').addEventListener('change', filterJobs);
+        
+        // Dropdown toggle
+        document.getElementById('communeDropdownBtn').addEventListener('click', function() {
+            const menu = document.getElementById('communeDropdownMenu');
+            const btn = this;
+            menu.classList.toggle('active');
+            btn.classList.toggle('active');
+        });
+        
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const dropdown = document.querySelector('.custom-dropdown');
+            if (!dropdown.contains(event.target)) {
+                document.getElementById('communeDropdownMenu').classList.remove('active');
+                document.getElementById('communeDropdownBtn').classList.remove('active');
+            }
+        });
         
         function loadJobs() {
             fetch('job_tracker.json')
@@ -427,9 +498,9 @@
         
         function resetFilters() {
             document.getElementById('searchKeyword').value = '';
-            const select = document.getElementById('communeFilter');
-            Array.from(select.options).forEach(option => option.selected = true);
+            document.querySelectorAll('#communeDropdownMenu input[type="checkbox"]').forEach(cb => cb.checked = true);
             document.getElementById('filterInterest').value = '';
+            updateDropdownLabel();
             filterJobs();
         }
         
@@ -446,22 +517,51 @@
                 "Backnang"
             ];
             
-            const select = document.getElementById('communeFilter');
+            const menu = document.getElementById('communeDropdownMenu');
             allCommunes.forEach(commune => {
-                const option = document.createElement('option');
-                option.value = commune;
-                option.textContent = commune;
-                option.selected = true;
-                select.appendChild(option);
+                const item = document.createElement('div');
+                item.className = 'dropdown-menu-item';
+                
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.id = 'commune_' + commune.replace(/\s+/g, '_');
+                checkbox.value = commune;
+                checkbox.checked = true;
+                checkbox.addEventListener('change', () => {
+                    updateDropdownLabel();
+                    filterJobs();
+                });
+                
+                const label = document.createElement('label');
+                label.htmlFor = checkbox.id;
+                label.textContent = commune;
+                
+                item.appendChild(checkbox);
+                item.appendChild(label);
+                menu.appendChild(item);
             });
+        }
+        
+        function updateDropdownLabel() {
+            const checked = document.querySelectorAll('#communeDropdownMenu input[type="checkbox"]:checked');
+            const total = document.querySelectorAll('#communeDropdownMenu input[type="checkbox"]');
+            const label = document.getElementById('dropdownLabel');
+            
+            if (checked.length === 0) {
+                label.textContent = '-- Keine ausgewählt --';
+            } else if (checked.length === total.length) {
+                label.textContent = '-- Alle Gemeinden --';
+            } else {
+                label.textContent = `${checked.length} von ${total.length} ausgewählt`;
+            }
         }
         
         function filterJobs() {
             const keyword = document.getElementById('searchKeyword').value.toLowerCase();
             const interest = document.getElementById('filterInterest').value;
             
-            const selectedCommunes = Array.from(document.getElementById('communeFilter').selectedOptions)
-                .map(option => option.value);
+            const selectedCommunes = Array.from(document.querySelectorAll('#communeDropdownMenu input[type="checkbox"]:checked'))
+                .map(cb => cb.value);
             
             const interestKeywords = {
                 'it': ['it', 'entwickler', 'developer', 'programmier', 'system', 'admin', 'netzwerk', 'datenbank', 'java', 'python', 'c++', 'javascript', 'react', 'angular', 'webentwicklung', 'softwareentwicklung', 'cloud', 'devops', 'infrastructure', 'cyber', 'security'],
